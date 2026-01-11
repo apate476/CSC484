@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AU Analysis (AU-1): Allowing AI for History Papers</title>
+    <style>
+      :root {
+        --bg: #0b1220;
+        --panel: rgba(255, 255, 255, 0.06);
+        --panel-2: rgba(255, 255, 255, 0.09);
+        --text: rgba(255, 255, 255, 0.92);
+        --muted: rgba(255, 255, 255, 0.72);
+        --faint: rgba(255, 255, 255, 0.55);
+        --line: rgba(255, 255, 255, 0.12);
+        --good: #66f0b7;
+        --bad: #ff6b8b;
+        --warn: #ffd166;
+        --accent: #7aa7ff;
+        --shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+        --radius: 16px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        background: radial-gradient(1200px 700px at 15% -15%, rgba(122, 167, 255, 0.35), transparent 60%),
+          radial-gradient(900px 600px at 110% 10%, rgba(102, 240, 183, 0.18), transparent 55%),
+          radial-gradient(800px 550px at 60% 120%, rgba(255, 107, 139, 0.18), transparent 60%),
+          linear-gradient(180deg, #070c18, #0b1220 40%, #070c18);
+        color: var(--text);
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji",
+          "Segoe UI Emoji";
+        line-height: 1.55;
+      }
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .container {
+        max-width: 1050px;
+        margin: 0 auto;
+        padding: 28px 18px 56px;
+      }
+      header {
+        padding: 22px 18px;
+        border: 1px solid var(--line);
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.04));
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        position: relative;
+        overflow: hidden;
+      }
+      header::before {
+        content: "";
+        position: absolute;
+        inset: -200px -220px auto auto;
+        width: 520px;
+        height: 520px;
+        background: radial-gradient(circle at 30% 30%, rgba(122, 167, 255, 0.55), transparent 60%);
+        transform: rotate(12deg);
+        filter: blur(0.2px);
+        opacity: 0.55;
+        pointer-events: none;
+      }
+      .kicker {
+        color: var(--muted);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-size: 12px;
+        margin: 0 0 10px;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(26px, 4.2vw, 38px);
+        line-height: 1.15;
+      }
+      .subtitle {
+        margin: 10px 0 0;
+        color: var(--muted);
+        max-width: 75ch;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 14px;
+        margin-top: 14px;
+      }
+      .card {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 16px 16px;
+      }
+      .card h2 {
+        margin: 0 0 8px;
+        font-size: 16px;
+        letter-spacing: 0.01em;
+      }
+      .card p {
+        margin: 0;
+        color: var(--muted);
+      }
+      .span-6 {
+        grid-column: span 6;
+      }
+      .span-7 {
+        grid-column: span 7;
+      }
+      .span-5 {
+        grid-column: span 5;
+      }
+      .span-12 {
+        grid-column: span 12;
+      }
+      @media (max-width: 920px) {
+        .span-6,
+        .span-7,
+        .span-5 {
+          grid-column: span 12;
+        }
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 12px;
+        user-select: none;
+      }
+      .pill strong {
+        color: var(--text);
+      }
+      section {
+        margin-top: 18px;
+      }
+      .section-title {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin: 0 0 10px;
+      }
+      .section-title h2 {
+        margin: 0;
+        font-size: 18px;
+      }
+      .section-title .note {
+        margin: 0;
+        font-size: 12px;
+        color: var(--faint);
+      }
+      .callout {
+        border: 1px solid var(--line);
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.05));
+        border-radius: var(--radius);
+        padding: 14px 14px;
+      }
+      .callout p {
+        margin: 0;
+        color: var(--muted);
+      }
+      .callout strong {
+        color: var(--text);
+      }
+      .two-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      @media (max-width: 920px) {
+        .two-col {
+          grid-template-columns: 1fr;
+        }
+      }
+      ul {
+        margin: 10px 0 0;
+        padding-left: 18px;
+        color: var(--muted);
+      }
+      li {
+        margin: 6px 0;
+      }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        font-size: 0.95em;
+        background: rgba(255, 255, 255, 0.06);
+        padding: 0.12em 0.36em;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .table-wrap {
+        overflow-x: auto;
+        border-radius: var(--radius);
+        border: 1px solid var(--line);
+        background: rgba(0, 0, 0, 0.18);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 720px;
+      }
+      th,
+      td {
+        padding: 12px 12px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      th {
+        text-align: left;
+        color: var(--text);
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        background: rgba(255, 255, 255, 0.04);
+      }
+      td {
+        color: var(--muted);
+      }
+      tr:last-child td {
+        border-bottom: none;
+      }
+      .num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .good {
+        color: var(--good);
+        font-weight: 650;
+      }
+      .bad {
+        color: var(--bad);
+        font-weight: 650;
+      }
+      .warn {
+        color: var(--warn);
+        font-weight: 650;
+      }
+      .divider {
+        height: 1px;
+        background: var(--line);
+        margin: 14px 0;
+      }
+      .footer {
+        margin-top: 20px;
+        color: var(--faint);
+        font-size: 12px;
+      }
+      .math {
+        padding: 12px 14px;
+        border-radius: var(--radius);
+        border: 1px dashed rgba(255, 255, 255, 0.18);
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--muted);
+        overflow-x: auto;
+      }
+      .math strong {
+        color: var(--text);
+      }
+      .badge-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 12px;
+      }
+      .badge {
+        padding: 8px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .badge strong {
+        color: var(--text);
+      }
+      .decision {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 14px;
+        align-items: stretch;
+      }
+      @media (max-width: 920px) {
+        .decision {
+          grid-template-columns: 1fr;
+        }
+      }
+      .big-number {
+        font-size: 44px;
+        line-height: 1;
+        margin: 10px 0 8px;
+        font-variant-numeric: tabular-nums;
+      }
+      .big-sub {
+        margin: 0;
+        color: var(--muted);
+      }
+      .tag {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.06);
+        font-size: 12px;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <p class="kicker">Act Utilitarianism (AU) — example analysis</p>
+        <h1>AU-1: Should students be allowed to use AI when writing history papers?</h1>
+        <p class="subtitle">
+          We evaluate one <strong>action</strong> by estimating its consequences for all stakeholders and summing the
+          expected <strong>goodness</strong> and <strong>badness</strong>. If the net total is positive, the action is
+          ethical (under AU); if negative, it is not.
+        </p>
+        <div class="badge-row" aria-label="At-a-glance badges">
+          <span class="badge"><strong>Domain</strong>: education (history writing)</span>
+          <span class="badge"><strong>Action</strong>: allow AI use with rules</span>
+          <span class="badge"><strong>Population</strong>: 1,000 students / term (model)</span>
+          <span class="badge"><strong>Unit</strong>: Learning & Integrity Utility Units (LIU)</span>
+        </div>
+      </header>
+
+      <div class="grid" role="region" aria-label="Quick definition cards">
+        <div class="card span-6">
+          <h2>What AU requires (in one sentence)</h2>
+          <p>
+            Choose the action with the greatest net expected utility, counting everyone affected, not just the actor.
+          </p>
+        </div>
+        <div class="card span-6">
+          <h2>What we quantify here</h2>
+          <p>
+            A fungible utility score (LIU) that represents learning, fairness, trust, and time costs converted into a
+            single comparable scale.
+          </p>
+        </div>
+      </div>
+
+      <section>
+        <div class="section-title">
+          <h2>1) The quantitative “thing” (fungible utility)</h2>
+          <p class="note">Property 1–3: measurable, manipulable via math, “more is better.”</p>
+        </div>
+        <div class="callout">
+          <p>
+            Define <strong>LIU = Learning &amp; Integrity Utility Units</strong>. Think of LIU as a points system where:
+          </p>
+          <ul>
+            <li>
+              <strong>+1 LIU</strong> ≈ one hour of <em>effective</em> learning (or an equivalent improvement in
+              long-term capability).
+            </li>
+            <li>
+              <strong>-1 LIU</strong> ≈ one hour of wasted effort, lost learning, or equivalent harm from reduced trust
+              and fairness.
+            </li>
+            <li>
+              LIU is <strong>abstract</strong> on purpose: it makes unlike effects comparable (similar to money as a
+              common currency).
+            </li>
+          </ul>
+          <div class="divider"></div>
+          <p>
+            AU uses <strong>expected value</strong>: some outcomes are uncertain, so we multiply each consequence by its
+            probability and sum.
+          </p>
+        </div>
+        <div class="math" aria-label="Utility formula">
+          <strong>Model:</strong>
+          <div>
+            Net LIU
+            =
+            <code>Σ(stakeholders)</code>
+            <code>Σ(outcomes)</code>
+            <code>P(outcome) × ΔLIU(outcome)</code>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-title">
+          <h2>2) The action we are evaluating</h2>
+          <p class="note">AU evaluates actions, not intentions.</p>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <h2>Action A (the one analyzed)</h2>
+            <p>
+              <strong>Allow</strong> students to use AI while writing history papers, <strong>with safeguards</strong>:
+            </p>
+            <ul>
+              <li><strong>Disclosure</strong>: students must describe how AI was used (prompt + output summary).</li>
+              <li>
+                <strong>Process grading</strong>: outline → annotated bibliography → draft → revision notes (reduces
+                last-minute outsourcing).
+              </li>
+              <li>
+                <strong>Verification</strong>: brief oral check-in (or in-class writing) for a random subset of papers.
+              </li>
+              <li><strong>Source discipline</strong>: claims must be tied to real sources; fabricated citations = 0.</li>
+              <li><strong>AI literacy mini-lesson</strong>: hallucinations, bias, and citation limits.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h2>Action B (comparison)</h2>
+            <p><strong>Ban</strong> AI use for history papers and attempt enforcement primarily through detection.</p>
+            <ul>
+              <li>Still requires time/effort to police.</li>
+              <li>Students may use AI anyway (hidden), reducing fairness.</li>
+              <li>Potential chilling effect on legitimate tools (grammar aids, accessibility tech).</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-title">
+          <h2>3) Stakeholders</h2>
+          <p class="note">Everyone affected counts equally (no special pleading).</p>
+        </div>
+        <div class="grid">
+          <div class="card span-7">
+            <h2>Primary stakeholders</h2>
+            <ul>
+              <li><strong>Students</strong>: learning, time, grades, skill development, stress.</li>
+              <li><strong>Teachers</strong>: workload, assessment validity, trust with students.</li>
+              <li><strong>Classmates</strong>: fairness; group norms; relative grading impacts.</li>
+              <li><strong>School / department</strong>: academic integrity reputation; policy clarity; risk.</li>
+            </ul>
+          </div>
+          <div class="card span-5">
+            <h2>Secondary stakeholders</h2>
+            <ul>
+              <li><strong>Families</strong>: stress, time, future opportunities.</li>
+              <li><strong>Future educators/employers</strong>: graduates’ real competencies.</li>
+              <li><strong>Society</strong>: informed citizens; historical reasoning; AI literacy.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-title">
+          <h2>4) Consequences and expected utility (Action A)</h2>
+          <p class="note">A worked example with explicit assumptions.</p>
+        </div>
+
+        <div class="callout">
+          <p>
+            We model a single term with <strong>1,000</strong> students writing at least one history paper. Outcomes are
+            grouped by typical usage patterns under the safeguards above.
+          </p>
+        </div>
+
+        <div class="table-wrap" role="region" aria-label="Expected utility table">
+          <table>
+            <thead>
+              <tr>
+                <th>Group / effect</th>
+                <th>Assumption (how we quantify)</th>
+                <th class="num">Students affected</th>
+                <th class="num">ΔLIU each</th>
+                <th class="num">Total ΔLIU</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Responsible AI use</strong> (planning, drafting help, editing, source checks)</td>
+                <td>
+                  Higher quality feedback loops; reduced mechanical friction; more revision iterations. Net gain ~
+                  <strong>+3 LIU</strong> per student.
+                </td>
+                <td class="num">700</td>
+                <td class="num good">+3</td>
+                <td class="num good">+2100</td>
+              </tr>
+              <tr>
+                <td><strong>Mixed use</strong> (some shortcuts, but still engages with sources)</td>
+                <td>
+                  Saves time but slightly reduces deep processing. Net effect approximated as
+                  <strong>0 LIU</strong>.
+                </td>
+                <td class="num">200</td>
+                <td class="num warn">0</td>
+                <td class="num warn">0</td>
+              </tr>
+              <tr>
+                <td><strong>Misuse / outsourcing</strong> (over-reliance; plagiarism attempts; minimal learning)</td>
+                <td>
+                  Lost learning and fairness harms. Safeguards reduce incidence, but not to zero. Net
+                  <strong>-8 LIU</strong> each (lost practice + integrity damage).
+                </td>
+                <td class="num">100</td>
+                <td class="num bad">-8</td>
+                <td class="num bad">-800</td>
+              </tr>
+              <tr>
+                <td><strong>Accessibility &amp; language equity boost</strong></td>
+                <td>
+                  For students with disabilities, ELL, or weaker prior preparation: AI can meaningfully reduce barriers.
+                  Model: 200 students average <strong>+2 LIU</strong>.
+                  <div style="color: var(--faint); margin-top: 6px">Note: this overlaps with groups above; we treat it as an extra net effect.</div>
+                </td>
+                <td class="num">200</td>
+                <td class="num good">+2</td>
+                <td class="num good">+400</td>
+              </tr>
+              <tr>
+                <td><strong>Teacher time (setup &amp; policing)</strong></td>
+                <td>
+                  Policy explanation, rubric changes, short oral checks, plus fewer “bad citation” fixes. Net:
+                  <strong>-50 hours</strong> equivalent across teachers/term = <strong>-50 LIU</strong>.
+                </td>
+                <td class="num">—</td>
+                <td class="num bad">—</td>
+                <td class="num bad">-50</td>
+              </tr>
+              <tr>
+                <td><strong>Institution trust / clarity</strong></td>
+                <td>
+                  Clear rules reduce ambiguity and conflict, but AI controversies still carry reputational risk. Net
+                  modeled as <strong>-150 LIU</strong> (small but real).
+                </td>
+                <td class="num">—</td>
+                <td class="num bad">—</td>
+                <td class="num bad">-150</td>
+              </tr>
+              <tr>
+                <td><strong>Future stakeholders (society/employers)</strong></td>
+                <td>
+                  Graduates gain AI literacy and productivity, but some have weaker independent writing if they
+                  over-rely. Net modeled as <strong>+250 LIU</strong> for the cohort.
+                </td>
+                <td class="num">—</td>
+                <td class="num good">—</td>
+                <td class="num good">+250</td>
+              </tr>
+              <tr>
+                <td colspan="4"><strong>Net total (Action A)</strong></td>
+                <td class="num good"><strong>+1750</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="decision" style="margin-top: 14px">
+          <div class="card">
+            <h2>AU verdict (for Action A)</h2>
+            <p>
+              Under these assumptions, <strong>net LIU is positive</strong>, so AU says the action
+              <strong>is ethical</strong>: allowing AI <em>with safeguards</em> produces more overall good than harm.
+            </p>
+            <div class="divider"></div>
+            <p class="big-sub">
+              Key AU idea: the “right” policy is the one that <strong>maximizes total utility</strong>, even if it
+              includes some localized harms—so long as the net total is greater than alternatives.
+            </p>
+          </div>
+          <div class="card" aria-label="Net utility summary">
+            <span class="tag">Net expected utility (1,000 students)</span>
+            <div class="big-number good">+1750</div>
+            <p class="big-sub">Average: <strong>+1.75 LIU per student</strong> per term (in this model).</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-title">
+          <h2>5) Why the safeguards matter (a quick counterfactual)</h2>
+          <p class="note">AU is sensitive to real-world incentives.</p>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <h2>If AI is allowed <em>without</em> safeguards</h2>
+            <p>Expected misuse usually rises because the easiest path becomes “submit generated text.” Example shift:</p>
+            <ul>
+              <li>Responsible: 50% at +3 LIU → +1500</li>
+              <li>Mixed: 20% at 0 LIU → 0</li>
+              <li>Misuse: 30% at -8 LIU → -2400</li>
+              <li>Teacher/institution costs rise (more disputes) → -300</li>
+            </ul>
+            <div class="divider"></div>
+            <p><strong>Net:</strong> <span class="bad"><strong>-1200 LIU</strong></span> (unethical under AU).</p>
+          </div>
+          <div class="card">
+            <h2>If AI is banned</h2>
+            <p>Benefits: more enforced independent work, but enforcement and hidden usage can create their own harms.</p>
+            <ul>
+              <li>Independent learning increase for many students: +900</li>
+              <li>Hidden AI usage persists (fairness loss): -600</li>
+              <li>Teacher policing &amp; false accusations: -250</li>
+              <li>Accessibility losses (ELL/disability): -450</li>
+            </ul>
+            <div class="divider"></div>
+            <p><strong>Net:</strong> <span class="warn"><strong>-400 LIU</strong></span> (unethical under AU, in this model).</p>
+          </div>
+        </div>
+        <div class="callout" style="margin-top: 14px">
+          <p>
+            In AU terms, the ethically best option is the one that <strong>actually produces</strong> the best outcomes.
+            If a ban cannot be enforced and causes major collateral harm, AU may prefer a regulated allowance.
+          </p>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-title">
+          <h2>6) Sensitivity check (what would flip the decision?)</h2>
+          <p class="note">If key assumptions change, the AU verdict can change.</p>
+        </div>
+        <div class="card">
+          <h2>Two “flip” examples</h2>
+          <ul>
+            <li>
+              <strong>If misuse rises</strong>: keeping all else equal, each additional 1% (10 students) shifting from
+              “responsible (+3)” to “misuse (-8)” changes net by
+              <code>10 × (-8 - +3) = -110 LIU</code>.
+              Starting from +1750, roughly <strong>16%</strong> such shifting would flip to negative.
+            </li>
+            <li>
+              <strong>If responsible-use benefits are smaller</strong>: if “responsible” is only +1 LIU (not +3), the
+              main positive term drops by <code>700 × 2 = 1400 LIU</code>, making the net
+              <strong class="warn">+350</strong> (still positive, but fragile).
+            </li>
+          </ul>
+          <div class="divider"></div>
+          <p>
+            Practical takeaway: AU doesn’t just say “allow AI” or “ban AI.” It pushes policy toward whatever keeps
+            <strong>misuse low</strong> and <strong>learning high</strong>.
+          </p>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-title">
+          <h2>7) Notes on limitations (honesty about the model)</h2>
+          <p class="note">Quantification is a tool, not magic.</p>
+        </div>
+        <div class="card">
+          <h2>What this AU model assumes</h2>
+          <ul>
+            <li><strong>LIU conversions are approximate</strong>: we convert diverse impacts (trust, time, learning) into one scale.</li>
+            <li>
+              <strong>Distribution matters morally to some theories</strong>, but classic AU focuses on totals. This page
+              still highlights equity effects (accessibility) because they change totals too.
+            </li>
+            <li>
+              <strong>Good data improves the ethics</strong>: surveys, rubric-based learning measures, and integrity
+              incident rates would make LIU estimates less speculative.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <p class="footer">
+        File: <code>AU-1.html</code> — self-contained (no external libraries). You can open it directly in a browser.
+      </p>
+    </div>
+  </body>
+</html>
